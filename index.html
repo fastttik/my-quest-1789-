@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>С Новым Годом!</title>
+  <meta name="robots" content="noindex, nofollow" />
+  
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #132a46 0%, #091526 60%, #050b14 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .garland-corner {
+      position: fixed;
+      top: -10px;
+      width: 220px;
+      height: 140px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .garland-left {
+      left: -10px;
+    }
+
+    .garland-right {
+      right: -10px;
+      transform: scaleX(-1);
+    }
+
+    .bulb {
+      animation: blink 1.6s infinite alternate;
+    }
+    .bulb:nth-child(2n) { animation-delay: 0.4s; }
+    .bulb:nth-child(3n) { animation-delay: 0.8s; }
+    .bulb:nth-child(4n) { animation-delay: 1.2s; }
+
+    @keyframes blink {
+      0% { opacity: 0.35; filter: drop-shadow(0 0 2px currentColor); }
+      100% { opacity: 1; filter: drop-shadow(0 0 10px currentColor); }
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 20px 16px 120px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .hero {
+      min-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding-top: 30px;
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      text-shadow: 0 0 18px rgba(255, 215, 0, 0.5);
+      color: #ffe885;
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: #cbd8ea;
+      margin-bottom: 24px;
+    }
+
+    .tree-wrapper {
+      width: 280px;
+      max-width: 85vw;
+      margin: 0 auto 24px;
+      filter: drop-shadow(0 12px 25px rgba(0, 0, 0, 0.6));
+    }
+
+    .star-glow {
+      animation: starPulse 1.5s infinite alternate;
+      transform-origin: 150px 28px;
+    }
+
+    @keyframes starPulse {
+      from { transform: scale(0.95); filter: drop-shadow(0 0 4px #ffd700); }
+      to { transform: scale(1.08); filter: drop-shadow(0 0 14px #ffd700); }
+    }
+
+    .scroll-hint {
+      margin-top: 10px;
+      font-size: 0.95rem;
+      color: #ffd966;
+      animation: bounce 1.8s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(8px); }
+    }
+
+    .step-section {
+      margin-top: 45vh;
+      opacity: 0;
+      transform: translateY(70px) scale(0.85);
+      transition: all 0.55s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+
+    .step-section.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .hidden-step {
+      display: none;
+    }
+
+    .envelope-box {
+      position: relative;
+      background: linear-gradient(145deg, #d9383a, #a81c1e);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      border: 2px solid #f4c95d;
+    }
+
+    .envelope-flap {
+      position: relative;
+      height: 54px;
+      background: linear-gradient(180deg, #b82224, #8f1416);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      margin: -18px -18px 12px -18px;
+      border-radius: 14px 14px 0 0;
+      transform-origin: top;
+      transform: rotateX(0deg);
+      transition: transform 0.7s ease 0.25s;
+    }
+
+    .step-section.visible .envelope-flap {
+      transform: rotateX(180deg);
+    }
+
+    .envelope-badge {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      background: #ffd700;
+      color: #4a1212;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .letter-card {
+      background: #fffdf7;
+      color: #1e2430;
+      border-radius: 12px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+      transform: translateY(15px);
+      opacity: 0;
+      transition: all 0.6s ease 0.45s;
+    }
+
+    .step-section.visible .letter-card {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .letter-card h2 {
+      font-size: 1.3rem;
+      color: #b82224;
+      margin-bottom: 12px;
+    }
+
+    .question-text {
+      font-size: 1.1rem;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      color: #2b3445;
+    }
+
+    .riddle-emoji {
+      font-size: 4.2rem;
+      margin: 8px 0 14px;
+      display: block;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));
+    }
+
+    .answer-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .answer-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: 2px solid #d4c5a9;
+      border-radius: 10px;
+      outline: none;
+      text-align: center;
+      transition: border-color 0.2s;
+    }
+
+    .answer-input:focus {
+      border-color: #d9383a;
+    }
+
+    .submit-btn {
+      background: linear-gradient(135deg, #d9383a, #b01e20);
+      color: #fff;
+      border: none;
+      padding: 12px 18px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+
+    .submit-btn:active {
+      transform: scale(0.97);
+    }
+
+    .error-msg {
+      color: #c92a2a;
+      font-size: 0.9rem;
+      margin-top: 8px;
+      min-height: 20px;
+      font-weight: 500;
+    }
+
+    .reward-block {
+      display: none;
+      animation: popIn 0.6s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+
+    .reward-block.show {
+      display: block;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .photo-frame {
+      background: #ffffff;
+      padding: 10px 10px 16px;
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+      border: 1px solid #ece3d0;
+      margin-bottom: 14px;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+    }
+
+    .photo-caption {
+      margin-top: 10px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #2b3445;
+    }
+
+    .next-scroll-tip {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 8px 14px;
+      background: #fff3cd;
+      color: #856404;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .congrats-text {
+      font-size: 1.08rem;
+      line-height: 1.65;
+      color: #232b38;
+      text-align: left;
+      background: #fff9eb;
+      padding: 16px;
+      border-radius: 10px;
+      border-left: 4px solid #d9383a;
+    }
+
+    .congrats-sign {
+      margin-top: 14px;
+      text-align: right;
+      font-weight: 700;
+      color: #b82224;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="snow-canvas"></canvas>
+
+  <svg class="garland-corner garland-left" viewBox="0 0 220 140">
+    <path d="M-10,20 Q90,30 190,-10" fill="none" stroke="#1e5631" stroke-width="6" stroke-linecap="round"/>
+    <path d="M-10,60 Q60,55 130,-10" fill="none" stroke="#2a7242" stroke-width="5" stroke-linecap="round"/>
+    <circle class="bulb" cx="30" cy="24" r="6" fill="#ff4d4d" color="#ff4d4d"/>
+    <circle class="bulb" cx="75" cy="22" r="6" fill="#ffd700" color="#ffd700"/>
+    <circle class="bulb" cx="120" cy="14" r="6" fill="#4da6ff" color="#4da6ff"/>
+    <circle class="bulb" cx="160" cy="2" r="6" fill="#5cd65c" color="#5cd65c"/>
+    <circle class="bulb" cx="25" cy="58" r="5.5" fill="#ffd700" color="#ffd700"/>
+    <circle class="bulb" cx="65" cy="48" r="5.5" fill="#ff66b3" color="#ff66b3"/>
+    <circle class="bulb" cx="100" cy="26" r="5.5" fill="#ff4d4d" color="#ff4d4d"/>
+  </svg>
+
+  <svg class="garland-corner garland-right" viewBox="0 0 220 140">
+    <path d="M-10,20 Q90,30 190,-10" fill="none" stroke="#1e5631" stroke-width="6" stroke-linecap="round"/>
+    <path d="M-10,60 Q60,55 130,-10" fill="none" stroke="#2a7242" stroke-width="5" stroke-linecap="round"/>
+    <circle class="bulb" cx="30" cy="24" r="6" fill="#4da6ff" color="#4da6ff"/>
+    <circle class="bulb" cx="75" cy="22" r="6" fill="#ff4d4d" color="#ff4d4d"/>
+    <circle class="bulb" cx="120" cy="14" r="6" fill="#ffd700" color="#ffd700"/>
+    <circle class="bulb" cx="160" cy="2" r="6" fill="#ff66b3" color="#ff66b3"/>
+    <circle class="bulb" cx="25" cy="58" r="5.5" fill="#5cd65c" color="#5cd65c"/>
+    <circle class="bulb" cx="65" cy="48" r="5.5" fill="#ffd700" color="#ffd700"/>
+    <circle class="bulb" cx="100" cy="26" r="5.5" fill="#4da6ff" color="#4da6ff"/>
+  </svg>
+    <div class="container">
+    <section class="hero">
+      <h1>С Наступающим Новым Годом! ✨</h1>
+      <p>У меня есть для тебя небольшой новогодний квест...</p>
+
+      <div class="tree-wrapper">
+        <svg viewBox="0 0 300 350" width="100%" height="100%">
+          <rect x="134" y="265" width="32" height="40" rx="4" fill="#5c3a21"/>
+          <polygon points="150,115 55,270 245,270" fill="#145a32"/>
+          <polygon points="150,75 72,205 228,205" fill="#196f3d"/>
+          <polygon points="150,40 92,140 208,140" fill="#229954"/>
+
+          <polygon class="star-glow" points="150,12 156,26 171,26 159,35 164,49 150,40 136,49 141,35 129,26 144,26" fill="#ffd700"/>
+
+          <path d="M105,120 Q150,145 195,120" fill="none" stroke="#ffd700" stroke-width="3" stroke-dasharray="5,5"/>
+          <path d="M85,185 Q150,215 215,185" fill="none" stroke="#ffd700" stroke-width="3" stroke-dasharray="5,5"/>
+          <path d="M68,248 Q150,280 232,248" fill="none" stroke="#ffd700" stroke-width="3" stroke-dasharray="5,5"/>
+
+          <circle class="bulb" cx="130" cy="105" r="6" fill="#ff4d4d" color="#ff4d4d"/>
+          <circle class="bulb" cx="172" cy="115" r="6" fill="#4da6ff" color="#4da6ff"/>
+          <circle class="bulb" cx="115" cy="165" r="7" fill="#ffd700" color="#ffd700"/>
+          <circle class="bulb" cx="155" cy="155" r="6" fill="#ff66b3" color="#ff66b3"/>
+          <circle class="bulb" cx="190" cy="175" r="7" fill="#ff4d4d" color="#ff4d4d"/>
+          <circle class="bulb" cx="95" cy="235" r="7" fill="#4da6ff" color="#4da6ff"/>
+          <circle class="bulb" cx="140" cy="225" r="8" fill="#ff4d4d" color="#ff4d4d"/>
+          <circle class="bulb" cx="180" cy="240" r="7" fill="#ffd700" color="#ffd700"/>
+          <circle class="bulb" cx="212" cy="230" r="6" fill="#ff66b3" color="#ff66b3"/>
+
+          <rect x="65" y="280" width="46" height="36" rx="4" fill="#d9383a"/>
+          <rect x="84" y="280" width="8" height="36" fill="#ffd700"/>
+          <rect x="65" y="294" width="46" height="8" fill="#ffd700"/>
+
+          <rect x="185" y="275" width="52" height="41" rx="4" fill="#2980b9"/>
+          <rect x="207" y="275" width="8" height="41" fill="#ff66b3"/>
+          <rect x="185" y="291" width="52" height="8" fill="#ff66b3"/>
+
+          <rect x="122" y="292" width="42" height="28" rx="4" fill="#8e44ad"/>
+          <rect x="139" y="292" width="8" height="28" fill="#5cd65c"/>
+          <rect x="122" y="302" width="42" height="7" fill="#5cd65c"/>
+        </svg>
+      </div>
+
+      <div class="scroll-hint">⬇️ Листай немного вниз ⬇️</div>
+    </section>
+
+    <section id="step-1" class="step-section">
+      <div class="envelope-box">
+        <span class="envelope-badge">Конверт 1 из 3</span>
+        <div class="envelope-flap"></div>
+        <div class="letter-card">
+          <div id="q1-box">
+            <h2>Первый вопрос 💌</h2>
+            <p class="question-text">Разминка для ума: сколько будет <b>2 + 2 =???</b>?</p>
+            <form class="answer-form" onsubmit="checkAnswer(event, 1)">
+              <input type="text" id="input-1" class="answer-input" placeholder="Введи ответ..." autocomplete="off" required />
+              <button type="submit" class="submit-btn">Открыть сюрприз</button>
+            </form>
+            <div id="err-1" class="error-msg"></div>
+          </div>
+
+          <div id="reward-1" class="reward-block">
+            <div class="photo-frame">
+                <img src="photo1.jpg" alt="Фото 1" />
+                
+       
+              <div class="photo-caption">Правильно! Вот это могли бы быть мы ❤️</div>
+            </div>
+            <div class="next-scroll-tip">⬇️ Листай дальше вниз к следующему конверту ⬇️</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="step-2" class="step-section hidden-step">
+      <div class="envelope-box">
+        <span class="envelope-badge">Конверт 2 из 3</span>
+        <div class="envelope-flap"></div>
+        <div class="letter-card">
+          <div id="q2-box">
+            <h2>Второй вопрос 🎄</h2>
+            <span class="riddle-emoji">🍊</span>
+            <p class="question-text">Главный новогодний фрукт на картинке выше — что это?</p>
+            <form class="answer-form" onsubmit="checkAnswer(event, 2)">
+              <input type="text" id="input-2" class="answer-input" placeholder="Напиши название..." autocomplete="off" required />
+              <button type="submit" class="submit-btn">Проверить</button>
+            </form>
+            <div id="err-2" class="error-msg"></div>
+          </div>
+
+          <div id="reward-2" class="reward-block">
+            <div class="photo-frame">
+                <img src="photo2.jpg" alt="Фото 2" />
+                
+            
+              <div class="photo-caption">В яблочко! Прямо как тем снежком 😄❄️</div>
+            </div>
+            <div class="next-scroll-tip">⬇️ Листай вниз за главным конвертом ⬇️</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="step-3" class="step-section hidden-step">
+      <div class="envelope-box">
+        <span class="envelope-badge">Конверт 3 из 3 ✨</span>
+        <div class="envelope-flap"></div>
+        <div class="letter-card">
+          <h2>С Новым Годом! 🥂🎄</h2>
+          <div class="congrats-text">
+            Пусть этот Новый год принесёт тебе море улыбок, тепла и самых ярких моментов! Желаю, чтобы каждый день был наполнен радостью, исполнялись все заветные мечты, а рядом всегда были люди, которые искренне тебя ценят и поддерживают. Спасибо тебе за наше общение. С Новым Годом!!!🥂🥂🥂
+          </div>
+          <div class="congrats-sign">С любовью и лучшими пожеланиями 🎁</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const answers = {
+      1: ['четыре', '4'],
+      2: ['мандарин', 'мандаринка', 'мандарины']
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.25 });
+
+    observer.observe(document.getElementById('step-1'));
+
+    function checkAnswer(event, step) {
+      event.preventDefault();
+      const input = document.getElementById(`input-${step}`);
+      const errorBox = document.getElementById(`err-${step}`);
+      const userValue = input.value.trim().toLowerCase();
+
+      if (answers[step].includes(userValue)) {
+        errorBox.textContent = '';
+        document.getElementById(`q${step}-box`).style.display = 'none';
+        document.getElementById(`reward-${step}`).classList.add('show');
+
+        const nextStep = document.getElementById(`step-${step + 1}`);
+        if (nextStep) {
+          nextStep.classList.remove('hidden-step');
+          observer.observe(nextStep);
+        }
+      } else {
+        errorBox.textContent = 'Не совсем так, попробуй ещё раз! 😉';
+      }
+    }
+
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const flakes = Array.from({ length: 75 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 3.5 + 1.5,
+      speedY: Math.random() * 1.4 + 0.6,
+      speedX: Math.random() * 0.8 - 0.4
+    }));
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.beginPath();
+      for (const f of flakes) {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+
+      for (const f of flakes) {
+        f.y += f.speedY;
+        f.x += f.speedX;
+        if (f.y > height) {
+          f.y = -5;
+          f.x = Math.random() * width;
+        }
+        if (f.x > width) f.x = 0;
+        if (f.x < 0) f.x = width;
+      }
+      requestAnimationFrame(drawSnow);
+    }
+
+    drawSnow();
+  </script>
+</body>
+</html>
